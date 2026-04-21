@@ -1,70 +1,108 @@
 package dao;
 
 import models.User;
-import java.util.*;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+import util.HibernateUtil;
+import java.util.List;
 
 public class UserImpl implements UserDAO {
-    
-    private static final Map<Long, User> users = new HashMap<>();
-    private static Long nextId = 1L;
-    
-    
-    static {
-        users.put(1L, new User(1L, "admin", "admin123", "admin@example.com", "ADMIN"));
-        users.put(2L, new User(2L, "user1", "user123", "user1@example.com", "USER"));
-        nextId = 3L;
-    }
-    
+
     @Override
     public void save(User user) {
-        if (user.getId() == null) {
-            user.setId(nextId++);
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            session.save(user);
+            tx.commit();
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            e.printStackTrace();
+        } finally {
+            session.close();
         }
-        users.put(user.getId(), user);
     }
-    
+
     @Override
     public User findById(Long id) {
-        return users.get(id);
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        try {
+            return session.get(User.class, id);
+        } finally {
+            session.close();
+        }
     }
-    
+
     @Override
     public User findByUsername(String username) {
-        for (User user : users.values()) {
-            if (user.getUsername().equals(username)) {
-                return user;
-            }
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        try {
+            return session.createQuery("from User where username = :username", User.class)
+                    .setParameter("username", username)
+                    .uniqueResult();
+        } finally {
+            session.close();
         }
-        return null;
     }
-    
+
     @Override
     public List<User> findAll() {
-        return new ArrayList<>(users.values());
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        try {
+            return session.createQuery("from User", User.class).list();
+        } finally {
+            session.close();
+        }
     }
-    
+
     @Override
     public void update(User user) {
-        users.put(user.getId(), user);
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            session.update(user);
+            tx.commit();
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            e.printStackTrace();
+        } finally {
+            session.close();
+        }
     }
-    
+
     @Override
     public void delete(Long id) {
-        users.remove(id);
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            User user = session.get(User.class, id);
+            if (user != null) {
+                session.delete(user);
+            }
+            tx.commit();
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            e.printStackTrace();
+        } finally {
+            session.close();
+        }
     }
-    
+
     @Override
     public boolean usernameExists(String username) {
         return findByUsername(username) != null;
     }
-    
+
     @Override
     public boolean emailExists(String email) {
-        for (User user : users.values()) {
-            if (user.getEmail().equals(email)) {
-                return true;
-            }
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        try {
+            User user = session.createQuery("from User where email = :email", User.class)
+                    .setParameter("email", email)
+                    .uniqueResult();
+            return user != null;
+        } finally {
+            session.close();
         }
-        return false;
     }
 }

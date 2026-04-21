@@ -2,7 +2,7 @@
 <%
     Long userId = session != null ? (Long) session.getAttribute("userId") : null;
     if (userId != null) {
-        response.sendRedirect(request.getContextPath() + "/produits");
+        response.sendRedirect(request.getContextPath() + "/produit");
     } else {
         response.sendRedirect(request.getContextPath() + "/login");
     }

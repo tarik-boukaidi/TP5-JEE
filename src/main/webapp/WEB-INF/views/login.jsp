@@ -55,8 +55,6 @@
             transition: border-color 0.3s;
         }
         
-
-        
         .error {
             background: #fee;
             color: #c33;
@@ -120,7 +118,7 @@
             <div class="success"><%= request.getAttribute("success") %></div>
         <% } %>
         
-        <form method="POST" action="<%= request.getContextPath() %>/login">
+        <form method="POST" action="<%= request.getContextPath() %>/login?action=login">
             <div class="form-group">
                 <label for="username">Nom d'utilisateur:</label>
                 <input type="text" id="username" name="username" required>
@@ -135,9 +133,8 @@
         </form>
         
         <div class="register-link">
-            Pas encore de compte? <a href="<%= request.getContextPath() %>/register">S'inscrire</a>
+            Pas encore de compte? <a href="<%= request.getContextPath() %>/login?action=register">S'inscrire</a>
         </div>
     </div>
 </body>
 </html>
- 

@@ -62,12 +62,12 @@
 
 <body>
 
-<!-- LOGOUT -->
-<div class="header-top">
-    <a href="${pageContext.request.contextPath}/logout" class="logout-btn">Déconnexion</a>
-</div>
 
-<!-- MESSAGES -->
+<div class="header-top">
+	<a href="${pageContext.request.contextPath}/login?action=logout" class="logout-btn">Déconnexion</a>
+	</div>
+
+
 <c:if test="${not empty error}">
     <div style="color:red;">${error}</div>
 </c:if>
@@ -80,7 +80,7 @@
 
 
 <c:if test="${role == 'ADMIN'}">
-    <form action="${pageContext.request.contextPath}${produitEdit != null ? '/update' : '/add'}" method="post">
+    <form action="${pageContext.request.contextPath}/produit?action=${produitEdit != null ? 'update' : 'add'}" method="post">
 
         <c:if test="${produitEdit != null}">
             <input type="hidden" name="id" value="${produitEdit.idProduit}" />
@@ -103,7 +103,7 @@
 
 <hr>
 
-<form method="get" action="${pageContext.request.contextPath}/produits">
+<form method="get" action="${pageContext.request.contextPath}/produit">
     ID: <input type="text" name="searchId">
     <button class="btn">Rechercher</button>
 </form>
@@ -138,9 +138,9 @@
 
                     <c:if test="${role == 'ADMIN'}">
                         <td>
-                            <a href="${pageContext.request.contextPath}/edit?id=${p.idProduit}" class="btn-link">Modifier</a>
+                            <a href="${pageContext.request.contextPath}/produit?action=edit&id=${p.idProduit}" class="btn-link">Modifier</a>
                             |
-                            <a href="${pageContext.request.contextPath}/delete?id=${p.idProduit}"
+                            <a href="${pageContext.request.contextPath}/produit?action=delete&id=${p.idProduit}"
                                class="btn-link"
                                onclick="return confirm('Voulez-vous vraiment supprimer ce produit ?');">
                                Supprimer

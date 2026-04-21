@@ -1,6 +1,11 @@
 package models;
+import javax.persistence.*;
 
+@Entity
+@Table(name = "produits")
 public class Produit {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idProduit;
     private String nom;
     private String description;
